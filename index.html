@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSCI 414/514 — Platform Based Development · Project 5: Android App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+:root {
+  --pink: #FFB6C1;
+  --pink-deep: #F08CA0;
+  --pink-dark: #D9627E;
+  --pink-deeper: #A83E5B;
+  --rose-ink: #7A2E45;
+  --pink-night: #2C1820;
+  --pink-deepnight: #3D1F2B;
+  --pink-light: #FFD6DE;
+  --pink-pale: #FFE7EC;
+  --pink-mist: #FFF4F6;
+  --paper: #FFFDFD;
+  --cream: #FFF6F8;
+  --ivory: #F7E8EC;
+  --ink: #2A1A20;
+  --grape: #6750A4;
+  --grape-deep: #4F3D86;
+  --code-bg: #241019;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; width: 100%; overflow: hidden; background: var(--pink-night); font-family: 'Inter', sans-serif; color: var(--ink); }
+.deck { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.slide { position: absolute; inset: 0; background: var(--paper); opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0.45s ease; overflow-y: auto; overflow-x: hidden; padding: 50px 80px; display: flex; flex-direction: column; justify-content: flex-start; }
+.slide.active { opacity: 1; visibility: visible; }
+.slide::-webkit-scrollbar { width: 8px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: var(--pink-light); border-radius: 4px; }
+
+.slide-number { position: fixed; bottom: 24px; right: 32px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--pink-dark); letter-spacing: 0.18em; z-index: 100; background: rgba(255,253,253,0.95); padding: 6px 14px; border-radius: 2px; border: 1px solid var(--pink-light); }
+.progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--pink-mist); z-index: 99; }
+.progress-fill { height: 100%; background: var(--pink-deep); width: 0; transition: width 0.3s; }
+.kbd-hint { position: fixed; bottom: 24px; left: 32px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--pink-dark); letter-spacing: 0.15em; z-index: 100; background: rgba(255,253,253,0.95); padding: 6px 12px; border-radius: 2px; border: 1px solid var(--pink-light); }
+.kbd { display: inline-block; background: var(--pink-deeper); color: var(--pink-light); padding: 2px 6px; border-radius: 2px; font-size: 10px; margin: 0 2px; }
+
+.section-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--pink-dark); margin-bottom: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--pink-light); }
+h1.slide-title { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 54px; line-height: 1.05; color: var(--pink-deeper); letter-spacing: -0.02em; margin-bottom: 24px; }
+h2.slide-title { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 42px; line-height: 1.1; color: var(--pink-deeper); letter-spacing: -0.015em; margin-bottom: 20px; }
+h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 23px; color: var(--pink-dark); margin: 16px 0 9px; }
+p, li { font-size: 17px; line-height: 1.6; color: var(--ink); max-width: 940px; font-weight: 400; }
+ul { list-style: none; margin: 12px 0; }
+ul li { position: relative; padding-left: 22px; margin-bottom: 8px; }
+ul li::before { content: ""; position: absolute; left: 0; top: 10px; width: 10px; height: 10px; background: var(--pink); border: 1px solid var(--pink-dark); border-radius: 50%; }
+code.inline { font-family: 'JetBrains Mono', monospace; background: var(--pink-mist); padding: 2px 7px; border-radius: 3px; font-size: 0.88em; color: var(--pink-deeper); border: 1px solid var(--pink-light); }
+em { color: var(--pink-dark); font-style: italic; }
+strong { color: var(--pink-deeper); font-weight: 600; }
+
+.title-slide { background: radial-gradient(ellipse at 22% 80%, rgba(255,182,193,0.26) 0%, transparent 50%), radial-gradient(ellipse at 82% 18%, rgba(103,80,164,0.22) 0%, transparent 44%), linear-gradient(135deg, var(--pink-night) 0%, var(--pink-deepnight) 60%, #4A2636 100%); color: var(--paper); justify-content: space-between; position: relative; }
+.title-slide::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,214,222,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,214,222,0.05) 1px, transparent 1px); background-size: 54px 54px; pointer-events: none; }
+.title-slide .topbar, .title-slide .center, .title-slide .bottombar { position: relative; z-index: 2; }
+.title-slide .topbar { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255,253,253,0.78); }
+.title-slide .topbar .brand { border-left: 2px solid var(--pink); padding-left: 14px; }
+.title-slide .center { margin: auto 0; }
+.title-slide .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--pink-light); margin-bottom: 24px; }
+.title-slide h1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 82px; line-height: 0.98; letter-spacing: -0.03em; margin-bottom: 26px; color: var(--paper); }
+.title-slide h1 .hl { color: var(--pink); }
+.title-slide .subtitle { font-size: 22px; font-weight: 300; color: rgba(255,253,253,0.88); max-width: 800px; line-height: 1.45; }
+.title-slide .bottombar { display: flex; justify-content: space-between; align-items: flex-end; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.15em; color: rgba(255,253,253,0.6); }
+.title-slide .meta-block { display: flex; flex-direction: column; gap: 4px; }
+.title-slide .meta-block .label { font-size: 10px; letter-spacing: 0.3em; color: rgba(255,253,253,0.55); text-transform: uppercase; }
+.title-slide .meta-block .value { font-family: 'Inter', sans-serif; font-size: 15px; color: var(--paper); font-weight: 500; }
+
+.stat-row { display: flex; gap: 40px; margin-top: 30px; position: relative; z-index: 2; }
+.stat-row .big-stat .num { font-family: 'Poppins', sans-serif; font-size: 46px; font-weight: 700; color: var(--pink); line-height: 1; }
+.stat-row .big-stat .cap { font-size: 13px; color: rgba(255,253,253,0.72); margin-top: 6px; max-width: 200px; }
+
+.section-slide { background: radial-gradient(circle at 75% 60%, rgba(255,182,193,0.18) 0%, transparent 52%), linear-gradient(165deg, var(--pink-night) 0%, var(--pink-deepnight) 100%); color: var(--paper); justify-content: center; align-items: flex-start; position: relative; }
+.section-slide::before { content: ""; position: absolute; top: 50%; right: 90px; width: 280px; height: 280px; border: 1px solid rgba(255,214,222,0.22); border-radius: 50%; transform: translateY(-50%); }
+.section-slide .section-num { font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 0.4em; color: var(--pink-light); margin-bottom: 30px; border-left: 2px solid var(--pink-light); padding-left: 14px; position: relative; z-index: 2; }
+.section-slide h1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 74px; line-height: 1; letter-spacing: -0.03em; max-width: 940px; margin-bottom: 22px; position: relative; z-index: 2; color: var(--paper); }
+.section-slide h1 .hl { color: var(--pink); }
+.section-slide .section-desc { font-size: 19px; font-weight: 300; color: rgba(255,253,253,0.82); max-width: 740px; line-height: 1.5; position: relative; z-index: 2; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 38px; flex: 1; }
+.two-col-uneven { display: grid; grid-template-columns: 1.1fr 1fr; gap: 38px; flex: 1; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; flex: 1; }
+.col-text-only { max-width: 1000px; }
+
+.code-wrap { background: var(--code-bg); border-radius: 6px; position: relative; overflow: hidden; margin: 14px 0; box-shadow: 0 4px 18px rgba(44,24,32,0.22); }
+.code-wrap .code-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: rgba(0,0,0,0.26); border-bottom: 1px solid rgba(255,182,193,0.16); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--pink-light); }
+.code-wrap .code-header .dot-group { display: flex; gap: 6px; }
+.code-wrap .code-header .dot { width: 10px; height: 10px; border-radius: 50%; opacity: 0.9; }
+.code-wrap .code-header .dot:nth-child(1) { background: #FFB6C1; }
+.code-wrap .code-header .dot:nth-child(2) { background: #F08CA0; }
+.code-wrap .code-header .dot:nth-child(3) { background: #6750A4; }
+.code-wrap pre { margin: 0; padding: 16px 18px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; overflow-x: auto; max-height: 400px; background: transparent; }
+.code-wrap pre code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: transparent; }
+
+.callout { background: linear-gradient(135deg, var(--pink-mist) 0%, var(--cream) 100%); border-left: 3px solid var(--grape); padding: 18px 22px; margin: 18px 0; border-radius: 0 4px 4px 0; max-width: 940px; }
+.callout .callout-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.3em; color: var(--grape-deep); text-transform: uppercase; margin-bottom: 6px; }
+.callout p { font-size: 16px; line-height: 1.55; color: var(--pink-deeper); }
+
+.styled-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; background: var(--paper); border: 1px solid var(--pink-light); }
+.styled-table thead { background: var(--pink-deeper); color: var(--paper); }
+.styled-table th { padding: 11px 13px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; font-weight: 500; text-transform: uppercase; }
+.styled-table td { padding: 10px 13px; border-bottom: 1px solid var(--pink-light); color: var(--ink); }
+.styled-table tbody tr:hover { background: var(--pink-mist); }
+.styled-table tbody tr:nth-child(even) { background: rgba(255,231,236,0.5); }
+.styled-table .feature-name { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--pink-dark); font-weight: 500; }
+
+.stat-card { background: var(--paper); border: 1px solid var(--pink-light); padding: 18px 20px; border-radius: 4px; position: relative; overflow: hidden; }
+.stat-card::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--pink-deep); }
+.stat-card.grape::before { background: var(--grape); }
+.stat-card.dark::before { background: var(--pink-deeper); }
+.stat-card .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em; color: var(--pink-dark); text-transform: uppercase; margin-bottom: 8px; }
+.stat-card .stat-value { font-family: 'Poppins', sans-serif; font-size: 34px; font-weight: 700; color: var(--pink-deeper); line-height: 1; }
+.stat-card .stat-sub { font-size: 12px; color: var(--pink-dark); margin-top: 4px; }
+
+.viz-frame { background: var(--paper); border: 1px solid var(--pink-light); border-radius: 6px; padding: 18px 22px; margin: 12px 0; }
+.viz-frame .viz-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--pink-dark); text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+.viz-frame .viz-svg { width: 100%; height: auto; display: block; }
+
+.tag-pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.06em; background: var(--pink-mist); color: var(--pink-deeper); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--pink-light); margin: 4px 6px 4px 0; }
+
+.nav-controls { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; z-index: 100; background: rgba(255,253,253,0.96); padding: 8px 14px; border-radius: 4px; border: 1px solid var(--pink-light); box-shadow: 0 2px 10px rgba(44,24,32,0.12); }
+.nav-btn { background: var(--pink-deeper); color: var(--paper); border: none; width: 32px; height: 32px; border-radius: 3px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 500; transition: background 0.2s; }
+.nav-btn:hover { background: var(--pink-dark); }
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.closing-slide { background: radial-gradient(circle at 50% 32%, rgba(255,182,193,0.20) 0%, transparent 52%), linear-gradient(160deg, var(--pink-night) 0%, var(--pink-deepnight) 100%); color: var(--paper); justify-content: center; align-items: center; text-align: center; }
+.closing-slide h1 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 100px; letter-spacing: -0.03em; margin-bottom: 30px; color: var(--paper); }
+.closing-slide h1 .hl { color: var(--pink); }
+.closing-slide .closing-tag { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.4em; color: var(--pink-light); text-transform: uppercase; margin-bottom: 28px; }
+.closing-slide .closing-meta { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.2em; color: rgba(255,253,253,0.6); margin-top: 40px; }
+
+.note { font-size: 14px; color: var(--pink-dark); font-style: italic; margin-top: 10px; }
+
+/* INTERACTIVE RUNNABLE CELLS */
+.run-cell { background: var(--code-bg); border-radius: 6px; overflow: hidden; margin: 14px 0; box-shadow: 0 4px 18px rgba(44,24,32,0.22); border: 1px solid rgba(255,182,193,0.12); }
+.run-cell .run-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; background: rgba(0,0,0,0.28); border-bottom: 1px solid rgba(255,182,193,0.14); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--pink-light); }
+.run-cell .run-bar .run-file { display: flex; align-items: center; gap: 8px; }
+.run-cell .run-bar .run-file .dot-group { display: flex; gap: 6px; }
+.run-cell .run-bar .run-file .dot { width: 10px; height: 10px; border-radius: 50%; }
+.run-cell .run-bar .run-file .dot:nth-child(1) { background: #FFB6C1; }
+.run-cell .run-bar .run-file .dot:nth-child(2) { background: #F08CA0; }
+.run-cell .run-bar .run-file .dot:nth-child(3) { background: #6750A4; }
+.run-btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; background: var(--pink); color: var(--pink-night); border: none; border-radius: 4px; padding: 6px 16px; cursor: pointer; transition: background 0.15s, opacity 0.15s; text-transform: uppercase; }
+.run-btn:hover { background: var(--pink-light); }
+.run-btn:disabled { opacity: 0.45; cursor: progress; }
+.run-code { width: 100%; box-sizing: border-box; background: var(--code-bg); color: #F6E2E8; border: none; outline: none; resize: vertical; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; padding: 14px 18px; tab-size: 2; caret-color: var(--pink); display: block; }
+.run-code:focus { background: #2e1420; }
+.run-out { border-top: 1px solid rgba(255,182,193,0.14); background: #1d0d14; padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #F0DCE2; max-height: 220px; overflow: auto; }
+.run-out.run-error { color: #FFAFC0; }
+.run-out.widget-out { max-height: 580px; display: flex; justify-content: center; }
+.run-out .run-status { color: #9a6e7a; font-style: italic; }
+.run-hint { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #9a6e7a; margin-top: 8px; letter-spacing: 0.04em; }
+.run-hint b { color: var(--pink-dark); font-weight: 600; }
+
+@media (max-height: 800px) {
+  .slide { padding: 36px 60px; }
+  h1.slide-title { font-size: 42px; margin-bottom: 20px; }
+  h2.slide-title { font-size: 34px; margin-bottom: 16px; }
+  .title-slide h1 { font-size: 62px; }
+  .section-slide h1 { font-size: 56px; }
+  .closing-slide h1 { font-size: 78px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+<div class="slide-number" id="slideNumber">01 / 24</div>
+<div class="kbd-hint">USE <span class="kbd">←</span> <span class="kbd">→</span> TO NAVIGATE</div>
+
+<div class="deck" id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide title-slide active">
+  <div class="topbar">
+    <div class="brand">CSCI 414/514 · PLATFORM BASED DEVELOPMENT</div>
+    <div>ST. CLOUD STATE UNIVERSITY · SPRING 2022</div>
+  </div>
+  <div class="center">
+    <div class="eyebrow">Project 5 — Building an Android App</div>
+    <h1>An app,<br><span class="hl">running</span> live.</h1>
+    <p class="subtitle">Build a native Android app in Android Studio — name, course, a calendar, and images — then run it on an emulator. Here, the whole interface is recreated <em>live in your browser</em>: tap through the calendar and the NEXT button right in the slides.</p>
+    <div class="stat-row">
+      <div class="big-stat"><div class="num">5</div><div class="cap">UI widgets: 2 text, 1 calendar, 2 images</div></div>
+      <div class="big-stat"><div class="num">2</div><div class="cap">live, interactive UI demos</div></div>
+      <div class="big-stat"><div class="num">Kotlin</div><div class="cap">+ XML layouts · Android Studio</div></div>
+    </div>
+  </div>
+  <div class="bottombar">
+    <div class="meta-block"><span class="label">Author</span><span class="value">Naomie Bambara</span></div>
+    <div class="meta-block"><span class="label">Stack</span><span class="value">Android Studio · Kotlin · ConstraintLayout</span></div>
+    <div class="meta-block"><span class="label">Emulator</span><span class="value">Nexus 6P · API 28</span></div>
+  </div>
+</section>
+
+<!-- 2 ASSIGNMENT -->
+<section class="slide">
+  <span class="section-tag">The Assignment</span>
+  <h1 class="slide-title">Build a native Android app</h1>
+  <div class="col-text-only">
+    <p style="font-size:20px; margin-bottom:16px;">Create an Android app from a <strong>Basic Activity</strong> template that shows <strong>your name</strong>, your <strong>course title</strong>, a working <strong>calendar</strong>, and two <strong>images</strong> — then run it on an Android Virtual Device and screenshot it.</p>
+    <p style="font-size:17px;">It's a first tour of mobile development: laying out a screen with XML, wiring it up in Kotlin, and running it on an emulated phone.</p>
+  </div>
+  <div class="callout">
+    <div class="callout-label">Why it runs here</div>
+    <p>A real Android app needs a device or emulator — it can't run in a browser. So this deck <strong>recreates the app's interface</strong> in HTML/CSS/JavaScript: a live phone you can actually tap. The real Kotlin &amp; XML are shown alongside as focused snippets.</p>
+  </div>
+</section>
+
+<!-- 3 REQUIRED WIDGETS -->
+<section class="slide">
+  <span class="section-tag">Objectives</span>
+  <h2 class="slide-title">What the app had to contain</h2>
+  <div class="two-col">
+    <div>
+      <ul>
+        <li>A new project from a <strong>Basic Activity</strong>.</li>
+        <li>A <strong>TextView</strong> showing your full name.</li>
+        <li>A <strong>TextView</strong> showing the course title.</li>
+        <li>A <strong>CalendarView</strong>.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li>An <strong>ImageView</strong> with your picture.</li>
+        <li>An <strong>ImageView</strong> with the SCSU logo.</li>
+        <li>An <strong>AVD</strong> (Android Virtual Device).</li>
+        <li>Run on the emulator &amp; screenshot the result.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 HOW DECK RUNS -->
+<section class="slide">
+  <span class="section-tag">How this deck works</span>
+  <h2 class="slide-title">The interface runs — right here</h2>
+  <div class="two-col">
+    <div>
+      <p>Wherever you see a <strong>Run</strong> button, a faithful recreation of the app's UI is built live in your browser.</p>
+      <ul>
+        <li>No emulator or install needed — it's native HTML, CSS &amp; JavaScript.</li>
+        <li>The calendar is fully interactive: tap <strong>‹ ›</strong> to change months.</li>
+        <li>The app screen's <strong>NEXT</strong> button navigates between fragments, just like the real app.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">
+        <div class="callout-label">Mockup, not emulator</div>
+        <p>The live widgets mirror the layout and behaviour of the Android app. The actual <code class="inline">.xml</code> layouts and <code class="inline">.kt</code> Kotlin are shown as code so you can see exactly what produced each piece.</p>
+      </div>
+      <div style="margin-top:10px;">
+        <span class="tag-pill">TextView</span><span class="tag-pill">CalendarView</span><span class="tag-pill">ImageView</span><span class="tag-pill">Fragment nav</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 SECTION: ANATOMY -->
+<section class="slide section-slide">
+  <div class="section-num">PART 01 / 03</div>
+  <h1>Anatomy of<br>the <span class="hl">app.</span></h1>
+  <p class="section-desc">A Basic Activity, two fragments connected by a navigation graph, and a screen laid out with ConstraintLayout.</p>
+</section>
+
+<!-- 6 BASIC ACTIVITY -->
+<section class="slide">
+  <span class="section-tag">Concept · Structure</span>
+  <h2 class="slide-title">Activity, fragments &amp; navigation</h2>
+  <div class="two-col">
+    <div>
+      <p>The <strong>Basic Activity</strong> template gives you a ready-made structure:</p>
+      <ul>
+        <li>One <code class="inline">MainActivity</code> hosting the screen and the toolbar.</li>
+        <li>Two fragments — <strong>First</strong> and <strong>Second</strong> — swapped in and out.</li>
+        <li>A <strong>navigation graph</strong> connecting them, triggered by the NEXT / PREVIOUS buttons.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">
+        <div class="callout-label">Fragment</div>
+        <p>A reusable piece of UI with its own lifecycle, hosted inside an activity. The First Fragment is where the name, course, calendar, and images live.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 CONSTRAINTLAYOUT -->
+<section class="slide">
+  <span class="section-tag">Concept · Layout</span>
+  <h2 class="slide-title">ConstraintLayout positions everything</h2>
+  <div class="two-col-uneven">
+    <div>
+      <p>Android screens are described in <strong>XML</strong>. The app uses <code class="inline">ConstraintLayout</code>, where each view is placed by anchoring its edges — to the parent or to its neighbours.</p>
+      <p style="margin-top:12px;">Each widget gets an <code class="inline">@+id</code>, a width/height, and constraints. That id is how Kotlin later finds the view.</p>
+    </div>
+    <div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>anchoring a view</span></div>
+<pre><code class="language-markup">&lt;TextView
+  android:id="@+id/textview_first"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
+  app:layout_constraintTop_toTopOf="parent"
+  app:layout_constraintStart_toStartOf="parent"
+  app:layout_constraintEnd_toEndOf="parent" /&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 WIDGET INVENTORY -->
+<section class="slide">
+  <span class="section-tag">The Widgets</span>
+  <h2 class="slide-title">Every view in the layout</h2>
+  <table class="styled-table">
+    <thead><tr><th>id</th><th>Type</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="feature-name">@id/NaomieView</td><td>ImageView</td><td>The author's picture</td></tr>
+      <tr><td class="feature-name">@id/imageView3</td><td>ImageView</td><td>The St. Cloud State University logo</td></tr>
+      <tr><td class="feature-name">@id/textView</td><td>TextView</td><td>Full name — 35sp, bold italic</td></tr>
+      <tr><td class="feature-name">@id/textView2</td><td>TextView</td><td>Course title — 30sp, red, bold italic</td></tr>
+      <tr><td class="feature-name">@id/calendarView</td><td>CalendarView</td><td>An interactive month calendar</td></tr>
+      <tr><td class="feature-name">@id/button_first</td><td>Button</td><td>NEXT — navigates to the second fragment</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 9 SECTION: LIVE UI -->
+<section class="slide section-slide">
+  <div class="section-num">PART 02 / 03</div>
+  <h1>The live<br><span class="hl">interface.</span></h1>
+  <p class="section-desc">The CalendarView and the full app screen — recreated in the browser, interactive, exactly as they behave on the phone.</p>
+</section>
+
+<!-- 10 LIVE: CALENDAR -->
+<section class="slide">
+  <span class="section-tag">Live · CalendarView</span>
+  <h2 class="slide-title">The calendar — live &amp; interactive</h2>
+  <p style="margin-bottom:8px;">A recreation of Android's <code class="inline">CalendarView</code>. Press Run, then tap <strong>‹ ›</strong> to move between months; today is highlighted in pink.</p>
+  <div class="run-cell" data-lang="widget">
+    <div class="run-bar"><div class="run-file"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>calendar_view.js &middot; Live UI</span></div><button class="run-btn">&#9658; Run</button></div>
+    <textarea class="run-code" spellcheck="false">var state = { d: new Date() };
+var MONTHS = ["January","February","March","April","May","June",
+              "July","August","September","October","November","December"];
+var DOW = ["S","M","T","W","T","F","S"];
+
+var wrap = document.createElement("div");
+wrap.style.cssText = "width:320px;font-family:Inter,sans-serif;background:#fff;border:1px solid #FFD6DE;border-radius:12px;padding:16px;box-shadow:0 4px 14px rgba(168,62,91,0.15);";
+mount.appendChild(wrap);
+
+function render() {
+  var y = state.d.getFullYear(), m = state.d.getMonth();
+  var first = new Date(y, m, 1).getDay();
+  var days = new Date(y, m + 1, 0).getDate();
+  var t = new Date();
+  var h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+    '<button id="p" style="border:none;background:#6750A4;color:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:15px;">&#8249;</button>' +
+    '<div style="font-weight:600;color:#A83E5B;">' + MONTHS[m] + ' ' + y + '</div>' +
+    '<button id="n" style="border:none;background:#6750A4;color:#fff;border-radius:6px;width:30px;height:30px;cursor:pointer;font-size:15px;">&#8250;</button></div>';
+  h += '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px;"><tr>';
+  DOW.forEach(function (d) { h += '<th style="padding:5px;color:#D9627E;">' + d + '</th>'; });
+  h += '</tr>';
+  var day = 1;
+  for (var r = 0; r < 6 && day <= days; r++) {
+    h += '<tr>';
+    for (var c = 0; c < 7; c++) {
+      if ((r === 0 && c < first) || day > days) { h += '<td></td>'; }
+      else {
+        var hot = (day === t.getDate() && m === t.getMonth() && y === t.getFullYear());
+        var s = "display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;cursor:pointer;";
+        if (hot) s += "background:#FFB6C1;color:#7A2E45;font-weight:700;";
+        h += '<td style="padding:2px;"><span style="' + s + '">' + day + '</span></td>';
+        day++;
+      }
+    }
+    h += '</tr>';
+  }
+  h += '</table>';
+  wrap.innerHTML = h;
+  wrap.querySelector("#p").addEventListener("click", function(){ state.d = new Date(y, m - 1, 1); render(); });
+  wrap.querySelector("#n").addEventListener("click", function(){ state.d = new Date(y, m + 1, 1); render(); });
+}
+render();</textarea>
+    <div class="run-out widget-out" hidden></div>
+  </div>
+  <p class="run-hint">This mirrors the Android <code class="inline">&lt;CalendarView&gt;</code> — a scrollable, tappable month grid.</p>
+</section>
+
+<!-- 11 LIVE: APP SCREEN -->
+<section class="slide">
+  <span class="section-tag">Live · The full screen</span>
+  <h2 class="slide-title">The whole app — live</h2>
+  <p style="margin-bottom:8px;">The First Fragment with name, course, images &amp; calendar. Press Run, then tap <strong>NEXT</strong> to navigate to the Second Fragment — and PREVIOUS to come back.</p>
+  <div class="run-cell" data-lang="widget">
+    <div class="run-bar"><div class="run-file"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>app_screen.js &middot; Live UI</span></div><button class="run-btn">&#9658; Run</button></div>
+    <textarea class="run-code" spellcheck="false">var screen = { frag: "first" };
+var phone = document.createElement("div");
+phone.style.cssText = "width:300px;border:10px solid #141414;border-radius:30px;overflow:hidden;background:#fff;font-family:Inter,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,0.3);";
+mount.appendChild(phone);
+
+function bar(t) {
+  return '<div style="background:#6750A4;color:#fff;padding:12px 14px;font-weight:600;font-size:14px;">' + t + '</div>';
+}
+function miniCal() {
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var t = new Date(), y = t.getFullYear(), m = t.getMonth();
+  var first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  var h = '<div style="font-size:11px;font-weight:600;color:#A83E5B;text-align:center;margin-bottom:3px;">' + M[m] + ' ' + y + '</div>';
+  h += '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:9px;color:#666;"><tr>';
+  ["S","M","T","W","T","F","S"].forEach(function(d){ h += '<th style="padding:1px;">' + d + '</th>'; });
+  h += '</tr>';
+  var day = 1;
+  for (var r = 0; r < 6 && day <= days; r++) {
+    h += '<tr>';
+    for (var c = 0; c < 7; c++) {
+      if ((r === 0 && c < first) || day > days) { h += '<td></td>'; }
+      else { var hot = (day === t.getDate()) ? "background:#FFB6C1;border-radius:50%;font-weight:700;color:#7A2E45;" : "";
+        h += '<td style="padding:1px;"><span style="' + hot + 'display:inline-block;width:15px;height:15px;line-height:15px;">' + day + '</span></td>'; day++; }
+    }
+    h += '</tr>';
+  }
+  return h + '</table>';
+}
+function render() {
+  if (screen.frag === "first") {
+    phone.innerHTML = bar("First Fragment") +
+      '<div style="padding:14px;text-align:center;">' +
+        '<div style="width:50px;height:50px;border-radius:50%;background:#6750A4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;margin:0 auto 6px;">SCSU</div>' +
+        '<div style="width:60px;height:60px;border-radius:8px;background:linear-gradient(135deg,#FFB6C1,#F08CA0);color:#7A2E45;display:flex;align-items:center;justify-content:center;font-weight:700;margin:0 auto 10px;">NB</div>' +
+        '<div style="color:#f00;font-weight:700;font-style:italic;font-size:14px;line-height:1.2;margin-bottom:6px;">CSCI 414 Platform Based Development</div>' +
+        '<div style="font-weight:700;font-style:italic;font-size:19px;color:#222;margin-bottom:10px;">Naomie Bambara</div>' +
+        miniCal() +
+        '<button id="next" style="margin-top:12px;background:#6750A4;color:#fff;border:none;border-radius:6px;padding:8px 24px;font-weight:600;cursor:pointer;letter-spacing:0.05em;">NEXT</button>' +
+      '</div>';
+    phone.querySelector("#next").addEventListener("click", function(){ screen.frag = "second"; render(); });
+  } else {
+    phone.innerHTML = bar("Second Fragment") +
+      '<div style="padding:40px 16px;text-align:center;min-height:280px;display:flex;flex-direction:column;justify-content:center;align-items:center;">' +
+        '<div style="font-size:16px;color:#333;margin-bottom:24px;">Hello second fragment.</div>' +
+        '<button id="prev" style="background:#6750A4;color:#fff;border:none;border-radius:6px;padding:8px 24px;font-weight:600;cursor:pointer;">PREVIOUS</button>' +
+      '</div>';
+    phone.querySelector("#prev").addEventListener("click", function(){ screen.frag = "first"; render(); });
+  }
+}
+render();</textarea>
+    <div class="run-out widget-out" hidden></div>
+  </div>
+  <p class="run-hint">SCSU logo &amp; photo are shown as placeholders here; the real app used image files. NEXT/PREVIOUS mirror the fragment navigation.</p>
+</section>
+
+<!-- 12 SECTION: CODE -->
+<section class="slide section-slide">
+  <div class="section-num">PART 03 / 03</div>
+  <h1>The real<br><span class="hl">code.</span></h1>
+  <p class="section-desc">The XML that defines each view and the Kotlin that brings the screen to life — the actual project source, in focused pieces.</p>
+</section>
+
+<!-- 13 XML: IMAGE + CALENDAR -->
+<section class="slide">
+  <span class="section-tag">Layout · activity_main.xml</span>
+  <h2 class="slide-title">The image &amp; calendar views</h2>
+  <div class="code-wrap">
+    <div class="code-header"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>activity_main.xml &middot; XML</span></div>
+<pre><code class="language-markup">&lt;ImageView
+    android:id="@+id/NaomieView"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:src="@drawable/downloadresized" /&gt;
+
+&lt;CalendarView
+    android:id="@+id/calendarView"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content" /&gt;</code></pre>
+  </div>
+  <p>The picture is loaded from a <code class="inline">@drawable</code> resource; the <code class="inline">CalendarView</code> needs no extra code to render a full, scrollable month.</p>
+</section>
+
+<!-- 14 XML: TEXTVIEWS -->
+<section class="slide">
+  <span class="section-tag">Layout · activity_main.xml</span>
+  <h2 class="slide-title">The name &amp; course text</h2>
+  <div class="code-wrap">
+    <div class="code-header"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>activity_main.xml &middot; XML</span></div>
+<pre><code class="language-markup">&lt;TextView
+    android:id="@+id/textView"
+    android:text="Naomie Bambara"
+    android:textSize="35sp"
+    android:textStyle="bold|italic" /&gt;
+
+&lt;TextView
+    android:id="@+id/textView2"
+    android:text="CSCI 414 Platform Based Development"
+    android:textColor="#f00"
+    android:textSize="30sp"
+    android:textStyle="bold|italic" /&gt;</code></pre>
+  </div>
+  <p>The name is large and bold; the course title is red — driven entirely by XML attributes like <code class="inline">textColor</code> and <code class="inline">textStyle</code>.</p>
+</section>
+
+<!-- 15 KOTLIN -->
+<section class="slide">
+  <span class="section-tag">Logic · Kotlin</span>
+  <h2 class="slide-title">Wiring up the NEXT button</h2>
+  <div class="two-col-uneven">
+    <div>
+      <p>Each fragment is a Kotlin class. The First Fragment finds the NEXT button by id and, on click, asks the <strong>navigation controller</strong> to move to the Second Fragment.</p>
+      <p style="margin-top:12px;">This is what the live <strong>NEXT</strong> button mirrors in the previous slide.</p>
+    </div>
+    <div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>FirstFragment.kt &middot; Kotlin</span></div>
+<pre><code class="language-kotlin">binding.buttonFirst.setOnClickListener {
+    findNavController().navigate(
+        R.id.action_FirstFragment_to_SecondFragment
+    )
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 STRINGS -->
+<section class="slide">
+  <span class="section-tag">Resources · strings.xml</span>
+  <h2 class="slide-title">Text lives in resources</h2>
+  <div class="two-col-uneven">
+    <div>
+      <p>Android keeps user-facing text in <code class="inline">strings.xml</code> so it can be reused and translated. Labels like the app name and button captions are referenced as <code class="inline">@string/&hellip;</code>.</p>
+    </div>
+    <div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="dot-group"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span>strings.xml &middot; XML</span></div>
+<pre><code class="language-markup">&lt;string name="app_name"&gt;
+    Naomie Bambara's Application&lt;/string&gt;
+&lt;string name="next"&gt;Next&lt;/string&gt;
+&lt;string name="previous"&gt;Previous&lt;/string&gt;
+&lt;string name="hello_first_fragment"&gt;
+    Hello first fragment&lt;/string&gt;</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 AVD -->
+<section class="slide">
+  <span class="section-tag">Running it · Emulator</span>
+  <h2 class="slide-title">The Android Virtual Device</h2>
+  <div class="two-col">
+    <div>
+      <p>An <strong>AVD</strong> is a software phone, created in the AVD Manager, that runs the app without physical hardware.</p>
+      <ul>
+        <li>Device profile: <strong>Nexus 6P</strong></li>
+        <li>API level: <strong>28</strong> (Android 9 "Pie")</li>
+        <li>Resolution: 1440 × 2560, 412 dp wide</li>
+      </ul>
+    </div>
+    <div>
+      <div class="callout">
+        <div class="callout-label">Run → screenshot</div>
+        <p>Pressing Run installs the app on the emulator and launches it. The final deliverable is a screenshot of the running app showing the author's name.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 PIPELINE -->
+<section class="slide">
+  <span class="section-tag">The Whole Pipeline</span>
+  <h2 class="slide-title">From new project to screenshot</h2>
+  <div class="viz-frame">
+    <div class="viz-title">Basic Activity → add views (XML) → wire Kotlin → create AVD → run → screenshot</div>
+    <svg class="viz-svg" viewBox="0 0 900 120" style="max-width:880px; margin:0 auto; display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#D9627E"/></marker></defs>
+      <g font-family="Poppins" font-size="11.5" font-weight="600">
+        <rect x="8" y="44" width="118" height="42" rx="6" fill="#FFF4F6" stroke="#F08CA0" stroke-width="1.5"/>
+        <text x="67" y="69" text-anchor="middle" fill="#A83E5B">new project</text>
+        <rect x="158" y="44" width="118" height="42" rx="6" fill="#FFF4F6" stroke="#F08CA0" stroke-width="1.5"/>
+        <text x="217" y="69" text-anchor="middle" fill="#A83E5B">add views</text>
+        <rect x="308" y="44" width="118" height="42" rx="6" fill="#FFF4F6" stroke="#F08CA0" stroke-width="1.5"/>
+        <text x="367" y="69" text-anchor="middle" fill="#A83E5B">wire Kotlin</text>
+        <rect x="458" y="44" width="118" height="42" rx="6" fill="#FFF4F6" stroke="#F08CA0" stroke-width="1.5"/>
+        <text x="517" y="69" text-anchor="middle" fill="#A83E5B">create AVD</text>
+        <rect x="608" y="44" width="90" height="42" rx="6" fill="#FFF4F6" stroke="#F08CA0" stroke-width="1.5"/>
+        <text x="653" y="69" text-anchor="middle" fill="#A83E5B">run</text>
+        <rect x="730" y="44" width="158" height="42" rx="6" fill="#FFB6C1" stroke="#D9627E" stroke-width="1.5"/>
+        <text x="809" y="69" text-anchor="middle" fill="#2C1820">screenshot</text>
+      </g>
+      <g stroke="#D9627E" stroke-width="1.5" marker-end="url(#ar)">
+        <line x1="126" y1="65" x2="156" y2="65"/>
+        <line x1="276" y1="65" x2="306" y2="65"/>
+        <line x1="426" y1="65" x2="456" y2="65"/>
+        <line x1="576" y1="65" x2="606" y2="65"/>
+        <line x1="698" y1="65" x2="728" y2="65"/>
+      </g>
+    </svg>
+  </div>
+  <p>The first four stages happen in Android Studio; the emulator turns the project into a running app you can screenshot.</p>
+</section>
+
+<!-- 19 CHALLENGES -->
+<section class="slide">
+  <span class="section-tag">Reflection · Challenges</span>
+  <h2 class="slide-title">What was tricky</h2>
+  <ul>
+    <li><strong>ConstraintLayout positioning</strong> — anchoring each view so it lands where you want, without overlaps, takes practice.</li>
+    <li><strong>Adding image resources</strong> — importing pictures into <code class="inline">@drawable</code> and referencing them correctly.</li>
+    <li><strong>The AVD</strong> — creating a virtual device and waiting for the emulator to boot is slow the first time.</li>
+    <li><strong>Fragments vs activity</strong> — understanding that the visible content lives in a fragment, not directly in the activity.</li>
+  </ul>
+</section>
+
+<!-- 20 WHAT I LEARNED -->
+<section class="slide">
+  <span class="section-tag">Reflection · Lessons</span>
+  <h2 class="slide-title">What I learned</h2>
+  <div class="two-col">
+    <div>
+      <h3>Layout is declarative</h3>
+      <p>You describe <em>what</em> the screen contains in XML; Android figures out how to draw it.</p>
+      <h3>ids connect XML &amp; Kotlin</h3>
+      <p>Every view's <code class="inline">@+id</code> is the handle Kotlin uses to find and control it.</p>
+    </div>
+    <div>
+      <h3>Widgets do a lot for free</h3>
+      <p>A single <code class="inline">&lt;CalendarView&gt;</code> tag yields a complete, interactive calendar.</p>
+      <h3>The emulator is your phone</h3>
+      <p>An AVD lets you build and test a real mobile app with no physical device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 21 DELIVERABLES -->
+<section class="slide">
+  <span class="section-tag">Deliverables</span>
+  <h2 class="slide-title">What was submitted</h2>
+  <table class="styled-table">
+    <thead><tr><th>#</th><th>Deliverable</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>The Android app project</td><td class="feature-name">Naomie Bambara's Application</td></tr>
+      <tr><td>2</td><td>Name + course + calendar + 2 images</td><td class="feature-name">activity_main.xml</td></tr>
+      <tr><td>3</td><td>Screenshot of the app on the AVD</td><td class="feature-name">showing the author's name</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The emulator screenshot — name, course, photo, SCSU logo and calendar all visible — is the graded proof the app runs.</p>
+</section>
+
+<!-- 22 RECAP -->
+<section class="slide">
+  <span class="section-tag">Recap</span>
+  <h2 class="slide-title">The project in one slide</h2>
+  <div class="two-col">
+    <div>
+      <h3 style="color:var(--grape-deep)">What was built</h3>
+      <p>A native Android app from a Basic Activity — name, course, calendar, and two images — running on an emulated Nexus 6P.</p>
+      <h3 style="color:var(--grape-deep)">What it demonstrates</h3>
+      <p>The mobile development loop: declare a layout in XML, connect it in Kotlin, and run it on a virtual device.</p>
+    </div>
+    <div>
+      <h3 style="color:var(--grape-deep)">What's runnable</h3>
+      <p>Two live UI recreations — an interactive calendar and the full app screen with working NEXT / PREVIOUS navigation.</p>
+      <h3 style="color:var(--grape-deep)">The takeaway</h3>
+      <p>An app is a layout plus a little logic — and the platform's widgets do much of the heavy lifting.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 REFERENCES -->
+<section class="slide">
+  <span class="section-tag">References</span>
+  <h2 class="slide-title">Sources</h2>
+  <ul style="font-size:16px;">
+    <li><strong>Android Developers.</strong> "Android Studio" &amp; "Build a Basic Activity." developer.android.com/studio</li>
+    <li><strong>Android Developers.</strong> CalendarView, ImageView, TextView &amp; ConstraintLayout references.</li>
+    <li><strong>Android Developers.</strong> Navigation component &amp; the Android Virtual Device manager.</li>
+    <li><strong>Project brief</strong> by Sam Espana, CSCI 414/514 Platform Based Development, St. Cloud State University.</li>
+    <li><strong>Live UI:</strong> native browser HTML, CSS &amp; JavaScript recreation — no emulator required.</li>
+  </ul>
+</section>
+
+<!-- 24 CLOSING -->
+<section class="slide closing-slide">
+  <div class="closing-tag">End of Presentation</div>
+  <h1>Thank <span class="hl">you.</span></h1>
+  <p style="font-size:22px; max-width:720px; color:rgba(255,253,253,0.85);">The interface is live — tap through the calendar and the NEXT button right here in the slides.</p>
+  <div class="closing-meta">CSCI 414/514 · Platform Based Development · Project 5 · Naomie Bambara</div>
+</section>
+
+</div>
+
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" title="Previous slide">‹</button>
+  <button class="nav-btn" id="nextBtn" title="Next slide">›</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-kotlin.min.js"></script>
+
+<!-- ============ LIVE UI RUNTIME (native — no download) ============ -->
+<script>
+(function () {
+  function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  function fmt(v){ if (typeof v === 'object'){ try { return JSON.stringify(v); } catch(e){ return String(v);} } return String(v); }
+  function runCell(cell) {
+    const lang = cell.dataset.lang || 'js';
+    const code = cell.querySelector('.run-code').value;
+    const out = cell.querySelector('.run-out');
+    out.hidden = false; out.classList.remove('run-error');
+    const logs = [];
+    const sandboxConsole = { log:(...a)=>logs.push(a.map(fmt).join(' ')), error:(...a)=>logs.push(a.map(fmt).join(' ')), warn:(...a)=>logs.push(a.map(fmt).join(' ')) };
+
+    if (lang === 'widget' || lang === 'game') {
+      out.innerHTML = '';
+      const mountEl = document.createElement('div');
+      out.appendChild(mountEl);
+      try {
+        const fn = new Function('mount', 'console', code);
+        fn(mountEl, sandboxConsole);
+      } catch (e) {
+        out.classList.add('run-error');
+        out.textContent = 'Error: ' + (e.message || e);
+      }
+      try { out.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(_){}
+      return;
+    }
+
+    // plain JS cell
+    out.innerHTML = '';
+    const htmlParts = [];
+    const render = (html) => { htmlParts.push(html); };
+    try {
+      const fn = new Function('console', 'render', '"use strict";\n' + code);
+      fn(sandboxConsole, render);
+      let html = '';
+      if (htmlParts.length) html += htmlParts.join('');
+      if (logs.length) html += '<pre style="white-space:pre-wrap;margin:0;">' + escapeHtml(logs.join('\n')) + '</pre>';
+      out.innerHTML = html || '<span class="run-status">&#10003; Ran successfully (no output).</span>';
+    } catch (e) {
+      out.classList.add('run-error');
+      out.textContent = 'Error: ' + (e.message || e);
+    }
+    try { out.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(_){}
+  }
+  function autosize(ta){ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight+2,180)+'px'; }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.run-cell').forEach(cell => {
+      const ta = cell.querySelector('.run-code');
+      autosize(ta); ta.addEventListener('input', () => autosize(ta));
+      ta.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCell(cell); } });
+      cell.querySelector('.run-btn').addEventListener('click', () => runCell(cell));
+    });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const slideNumberEl = document.getElementById('slideNumber');
+  const progressFill = document.getElementById('progressFill');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let current = 0;
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function show(idx){
+    if (idx<0) idx=0; if (idx>=total) idx=total-1;
+    slides[current].classList.remove('active');
+    slides[idx].classList.add('active');
+    current = idx;
+    slideNumberEl.textContent = `${pad(current+1)} / ${pad(total)}`;
+    progressFill.style.width = `${((current+1)/total)*100}%`;
+    prevBtn.disabled = current===0; nextBtn.disabled = current===total-1;
+    slides[idx].scrollTop = 0;
+  }
+  function next(){ show(current+1); } function prev(){ show(current-1); }
+  document.addEventListener('keydown', e => {
+    if (e.target && e.target.classList && e.target.classList.contains('run-code')) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return;
+    }
+    if (e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ') { e.preventDefault(); next(); }
+    else if (e.key==='ArrowLeft'||e.key==='PageUp') { e.preventDefault(); prev(); }
+    else if (e.key==='Home') { e.preventDefault(); show(0); }
+    else if (e.key==='End') { e.preventDefault(); show(total-1); }
+  });
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+  slideNumberEl.textContent = `${pad(1)} / ${pad(total)}`;
+  progressFill.style.width = `${(1/total)*100}%`;
+  prevBtn.disabled = true;
+})();
+</script>
+
+</body>
+</html>
